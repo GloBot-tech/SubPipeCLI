@@ -19,7 +19,7 @@ env:
 
 jobs:
   build-linux:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - name: Install dependencies
@@ -105,10 +105,10 @@ jobs:
 
           print(f"Bundled {len(seen)} shared libraries into {lib_dir}")
           PY
-      - name: Verify self-contained package in clean Debian container
+      - name: Verify self-contained package in clean Ubuntu container
         run: |
           PKG="SubPipeCLI-${RELEASE_TAG}-linux-x86_64"
-          docker run --rm -v "$PWD/dist/$PKG:/app:ro" debian:12-slim /bin/sh -c '
+          docker run --rm -v "$PWD/dist/$PKG:/app:ro" ubuntu:24.04 /bin/sh -c '
             set -e
             /app/subpipecli --version
             /app/subpipecli --help > /dev/null
