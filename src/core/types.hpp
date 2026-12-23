@@ -3,8 +3,10 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <filesystem>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace spc {
@@ -137,6 +139,17 @@ inline size_t utf8_char_count(const std::string& s) {
         if ((c & 0xC0) != 0x80) ++count;
     }
     return count;
+}
+
+// Lossless UTF-8 <-> std::filesystem::path conversion independent of Windows ANSI code page.
+inline std::filesystem::path path_from_utf8(const std::string& utf8) {
+    return std::filesystem::path(
+        std::u8string_view(reinterpret_cast<const char8_t*>(utf8.data()), utf8.size()));
+}
+
+inline std::string path_to_utf8(const std::filesystem::path& p) {
+    const auto u8 = p.u8string();
+    return std::string(reinterpret_cast<const char*>(u8.data()), u8.size());
 }
 
 }  // namespace spc

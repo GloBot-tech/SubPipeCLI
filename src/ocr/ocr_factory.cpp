@@ -17,15 +17,18 @@ std::unique_ptr<OcrEngine> create_vision_ocr_engine(
 #endif
 
 std::string resolve_default_ocr_dir() {
-    if (const char* env = std::getenv("SUBPIPECLI_OCR_DIR"); env && env[0] != '\0') {
-        return std::string(env);
-    }
 #if defined(_WIN32)
-    if (const char* local = std::getenv("LOCALAPPDATA"); local && local[0] != '\0') {
-        return (std::filesystem::path(local) / "SubPipeCLI" / "ocr").string();
+    if (const wchar_t* env = _wgetenv(L"SUBPIPECLI_OCR_DIR"); env && env[0] != L'\0') {
+        return path_to_utf8(std::filesystem::path(env));
+    }
+    if (const wchar_t* local = _wgetenv(L"LOCALAPPDATA"); local && local[0] != L'\0') {
+        return path_to_utf8(std::filesystem::path(local) / L"SubPipeCLI" / L"ocr");
     }
     return "ocr";
 #else
+    if (const char* env = std::getenv("SUBPIPECLI_OCR_DIR"); env && env[0] != '\0') {
+        return std::string(env);
+    }
     if (const char* xdg = std::getenv("XDG_DATA_HOME"); xdg && xdg[0] != '\0') {
         return (std::filesystem::path(xdg) / "subpipecli" / "ocr").string();
     }
