@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 #include "core/ink_read.hpp"
 #include "core/ink_strip.hpp"
 #include "core/ink_track.hpp"
@@ -28,7 +28,7 @@ namespace {
 
 void print_usage() {
     std::cout
-        << "SubPipeCLI v0.1.0 (GPLv3)\n"
+        << "SubPipeCLI v0.1.0 (AGPLv3)\n"
         << "Cross-platform CLI tool for extracting frame-accurate hard-subtitles from video.\n\n"
         << "Usage:\n"
         << "  subpipecli -i <video> --roi <x1,y1,x2,y2> --color <#RRGGBB> --tolerance <1..255> --lang <codes> [options]\n"

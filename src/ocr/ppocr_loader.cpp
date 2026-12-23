@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 #include "ocr/ppocr_loader.hpp"
 
 #include "onnxruntime/onnxruntime_c_api.h"

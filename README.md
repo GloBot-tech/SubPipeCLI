@@ -2,7 +2,7 @@
 
 # SubPipeCLI
 
-Cross-platform CLI tool for extracting frame-accurate hard-subtitles from video on Windows, Linux, and macOS. Licensed under GNU GPLv3.
+Cross-platform CLI tool for extracting frame-accurate hard-subtitles from video on Windows, Linux, and macOS. Licensed under GNU AGPLv3.
 
 ## Features
 
@@ -118,4 +118,4 @@ make
 
 ## License
 
-[GNU General Public License v3.0](LICENSE)
+[GNU Affero General Public License v3.0](LICENSE)
