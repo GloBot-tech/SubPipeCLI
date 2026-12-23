@@ -4,6 +4,7 @@
 #include "core/segmenter.hpp"
 #include "media/decoder.hpp"
 
+#undef NDEBUG
 #include <cassert>
 #include <cmath>
 #include <cstdio>

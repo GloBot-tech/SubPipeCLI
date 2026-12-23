@@ -7,6 +7,7 @@
 #include "core/segmenter.hpp"
 #include "export/ass_writer.hpp"
 
+#undef NDEBUG
 #include <cassert>
 #include <cmath>
 #include <iostream>
@@ -91,8 +92,9 @@ static void test_nv12_and_yuv420p_equivalence() {
     PixelROI strip{0, 40, w, 90};
     const size_t pb = (static_cast<size_t>(w) * 50 + 7) / 8;
     std::vector<uint8_t> p1(pb * 2), p2(pb * 2);
-    assert(compute_foreground_strip(f_nv12, strip, 240, 400, {255, 255, 255}, 20, p1.data(), p1.size()));
-    assert(compute_foreground_strip(f_420p, strip, 240, 400, {255, 255, 255}, 20, p2.data(), p2.size()));
+    const bool ok1 = compute_foreground_strip(f_nv12, strip, 240, 400, {255, 255, 255}, 20, p1.data(), p1.size());
+    const bool ok2 = compute_foreground_strip(f_420p, strip, 240, 400, {255, 255, 255}, 20, p2.data(), p2.size());
+    assert(ok1 && ok2);
     assert(p1 == p2);
 
     cv::Mat bgr1 = extract_roi_bgr(f_nv12, strip);

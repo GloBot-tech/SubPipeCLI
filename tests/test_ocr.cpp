@@ -3,6 +3,7 @@
 #include "ocr/ocr_lang.hpp"
 #include "ocr/ppocr_loader.hpp"
 
+#undef NDEBUG
 #include <cassert>
 #include <iostream>
 #include <opencv2/imgproc.hpp>

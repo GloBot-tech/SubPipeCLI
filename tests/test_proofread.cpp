@@ -3,6 +3,7 @@
 #include "proofread/multimodal_client.hpp"
 #include "proofread/sheet_composer.hpp"
 
+#undef NDEBUG
 #include <cassert>
 #include <cstdio>
 #include <filesystem>
@@ -55,7 +56,8 @@ static void test_env_loader() {
 static void test_sheet_composer() {
     cv::Mat crop(60, 640, CV_8UC3, cv::Scalar(16, 16, 16));
     std::vector<uint8_t> jpg;
-    assert(cv::imencode(".jpg", crop, jpg));
+    const bool encoded = cv::imencode(".jpg", crop, jpg);
+    assert(encoded);
 
     std::vector<std::pair<int, std::vector<uint8_t>>> batch = {
         {1, jpg}, {2, jpg}, {3, jpg}
