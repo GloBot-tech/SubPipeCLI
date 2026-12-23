@@ -19,7 +19,7 @@ env:
 
 jobs:
   build-linux:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - name: Install dependencies
@@ -55,6 +55,7 @@ jobs:
               "ld-linux-",
               "libc.so",
               "libm.so",
+              "libmvec.so",
               "libdl.so",
               "librt.so",
               "libpthread.so",
@@ -63,6 +64,8 @@ jobs:
               "libnsl.so",
               "libnss_",
               "libanl.so",
+              "libBrokenLocale.so",
+              "libthread_db.so",
               "libgcc_s.so",
               "libstdc++.so",
           )
@@ -94,10 +97,10 @@ jobs:
                   os.chmod(dst, 0o755)
                   queue.append(str(dst))
 
-          subprocess.check_call(["patchelf", "--set-rpath", "$ORIGIN/lib", str(exe_dst)])
+          subprocess.check_call(["patchelf", "--force-rpath", "--set-rpath", "$ORIGIN/lib", str(exe_dst)])
           for so in sorted(lib_dir.iterdir()):
               if so.is_file():
-                  subprocess.run(["patchelf", "--set-rpath", "$ORIGIN", str(so)], check=False)
+                  subprocess.run(["patchelf", "--force-rpath", "--set-rpath", "$ORIGIN", str(so)], check=False)
 
           for doc in ("LICENSE", "README.md", "README.zh-CN.md", ".env.example"):
               if Path(doc).exists():
