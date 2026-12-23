@@ -1,0 +1,44 @@
+# Build artifacts
+build/
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+*.dll
+subpipecli
+subpipecli.exe
+/test_*
+
+# Secrets & local configuration
+.env
+*.env
+!.env.example
+
+# External OCR models & runtimes
+/models/
+/ocr/
+*.onnx
+
+# Local tests & dev scripts
+/tests/
+
+# Outputs & temporary files
+*.ass
+*.srt
+*.log
+.DS_Store
+Thumbs.db
+
+# Local IDE & editor files
+.vscode/
+.idea/
+.vs/
+.cache/
+compile_commands.json
+cmake-build-*/
+out/
+*.user
+*.suo
+*.swp
+*~

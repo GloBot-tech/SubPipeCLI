@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build pkg-config \
+            libavformat-dev libavcodec-dev libavutil-dev \
+            libopencv-dev libcurl4-openssl-dev nlohmann-json3-dev
+      - name: Configure & Build
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel
+      - name: Smoke Test
+        run: |
+          ./build/subpipecli --version
+          ./build/subpipecli --help > /dev/null
+
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: brew install cmake ninja pkg-config ffmpeg opencv curl nlohmann-json
+      - name: Configure & Build
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel
+      - name: Smoke Test
+        run: |
+          ./build/subpipecli --version
+          ./build/subpipecli --help > /dev/null
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies via vcpkg
+        run: |
+          vcpkg install --triplet x64-windows opencv4[core,jpeg,png] ffmpeg curl nlohmann-json
+      - name: Configure & Build
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
+          cmake --build build --config Release --parallel
+      - name: Smoke Test
+        run: |
+          .\build\Release\subpipecli.exe --version
+          .\build\Release\subpipecli.exe --help | Out-Null
