@@ -80,6 +80,11 @@ subpipecli setup-ocr [--tier small|medium] [--mirror hf|modelscope] [--out-dir <
 2. `${XDG_DATA_HOME:-~/.local/share}/subpipecli/ocr`（POSIX）
 3. `%LOCALAPPDATA%\SubPipeCLI\ocr`（Windows）
 
+> **ONNX Runtime 选择建议（优先 GPU 加速版）**：`setup-ocr` 会自动下载模型权重并从 `inference.yml` 的 `character_dict` 提取 `ppocrv6_dict.txt`。配置 ONNX Runtime 动态库时，**只要本机有可用 GPU，务必优先安装对应的 GPU 加速版，不要一律图省事下载纯 CPU 版**：
+> - **Windows**：优先使用 **DirectML** 版（`Microsoft.ML.OnnxRuntime.DirectML`，兼容 NVIDIA / AMD / Intel 显卡且无需安装 CUDA）或 **CUDA** 版（NVIDIA 独显且已配置 CUDA/cuDNN）；仅在无可用 GPU 时回退 CPU 版。
+> - **Linux**：具备 NVIDIA 显卡及 CUDA 环境时优先使用 **CUDA** 版（`onnxruntime-linux-x64-gpu`）；无 GPU 时再使用 CPU 版。
+> - **macOS**：Apple Silicon（`arm64`）默认直接使用原生 Apple Vision，无需安装 PP-OCRv6 与 ONNX Runtime；如显式指定 `--ocr ppocr` 或在 Intel Mac 上运行，优先使用带 **CoreML** EP 的 ONNX Runtime。
+
 ## 多模态批量校对
 
 通过 `.env` 文件配置（模板见 [`.env.example`](.env.example)），运行时传入 `--llm-env <path>`：
