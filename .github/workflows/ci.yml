@@ -21,6 +21,8 @@ jobs:
         run: |
           cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build build --parallel
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
       - name: Smoke Test
         run: |
           ./build/subpipecli --version
@@ -36,6 +38,8 @@ jobs:
         run: |
           cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build build --parallel
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
       - name: Smoke Test
         run: |
           ./build/subpipecli --version
@@ -91,6 +95,8 @@ jobs:
             -DVCPKG_TARGET_TRIPLET=x64-windows-release `
             -DVCPKG_OVERLAY_TRIPLETS="${{ steps.vcpkg-meta.outputs.triplet_dir }}"
           cmake --build build --config Release --parallel
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
       - name: Smoke Test
         run: |
           .\build\Release\subpipecli.exe --version

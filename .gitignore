@@ -20,8 +20,8 @@ subpipecli.exe
 /ocr/
 *.onnx
 
-# Local tests & dev scripts
-/tests/
+# Local dev audit script
+/tests/check_clean_repo.sh
 
 # Outputs & temporary files
 *.ass
