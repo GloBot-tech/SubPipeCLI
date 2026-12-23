@@ -62,8 +62,9 @@ jobs:
           "cache_dir=$cacheDir" >> $env:GITHUB_OUTPUT
           "triplet_dir=$tripletDir" >> $env:GITHUB_OUTPUT
           "vcpkg_rev=$vcpkgRev" >> $env:GITHUB_OUTPUT
-      - name: Cache vcpkg binary archives
-        uses: actions/cache@v6
+      - name: Restore vcpkg binary cache
+        id: vcpkg-cache
+        uses: actions/cache/restore@v6
         with:
           path: ${{ steps.vcpkg-meta.outputs.cache_dir }}
           key: vcpkg-win-x64-rel-${{ steps.vcpkg-meta.outputs.vcpkg_rev }}-opencv4-ffmpeg-curl-json
@@ -77,6 +78,12 @@ jobs:
           vcpkg install --triplet x64-windows-release `
             --overlay-triplets="${{ steps.vcpkg-meta.outputs.triplet_dir }}" `
             opencv4[core,jpeg,png] ffmpeg curl nlohmann-json
+      - name: Save vcpkg binary cache
+        if: steps.vcpkg-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ steps.vcpkg-meta.outputs.cache_dir }}
+          key: vcpkg-win-x64-rel-${{ steps.vcpkg-meta.outputs.vcpkg_rev }}-opencv4-ffmpeg-curl-json
       - name: Configure & Build
         run: |
           cmake -B build -DCMAKE_BUILD_TYPE=Release `

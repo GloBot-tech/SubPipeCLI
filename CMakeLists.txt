@@ -104,7 +104,12 @@ if(APPLE)
     )
 endif()
 
+if(WIN32)
+    target_compile_definitions(subpipecli_lib PUBLIC NOMINMAX)
+endif()
+
 if(MSVC)
+    target_compile_definitions(subpipecli_lib PRIVATE _CRT_SECURE_NO_WARNINGS)
     target_compile_options(subpipecli_lib PRIVATE /W4 /O2 /utf-8)
 else()
     target_compile_options(subpipecli_lib PRIVATE -Wall -Wextra -Wpedantic -O2)
