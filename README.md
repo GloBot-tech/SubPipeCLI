@@ -6,7 +6,7 @@ Cross-platform CLI tool for extracting frame-accurate hard-subtitles from video 
 
 ## Features
 
-- **Minimal inputs, single ASS output**: Produces one `.ass` file (white text, black outline, centisecond floor-truncated timing).
+- **Minimal inputs, single ASS output**: Produces one `.ass` file (white text, black outline, centisecond floor-truncated timing tailored for frame-accurate rendering in `libass`; other subtitle renderers may exhibit unexpected frame misalignment).
 - **Hardware-first decoding**: Native `AVFoundation` on macOS with `libavcodec` (`VideoToolbox` / `D3D11VA` / `CUDA` / `QSV` / `VAAPI`) and multi-threaded software fallback.
 - **Dual OCR backends**: Native Apple Vision on Apple Silicon (`arm64`); dynamically loaded ONNX Runtime + PP-OCRv6 (`small` / `medium`) on Intel macOS, Windows, and Linux.
 - **Frame-accurate timing**: Line-level timestamps align directly to source video frames, requiring little to no manual retiming.

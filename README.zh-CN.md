@@ -6,7 +6,7 @@
 
 ## 特性
 
-- **极简输入、单文件输出**：生成一份 `.ass` 字幕（白字黑边，时间戳向下截断至 `0.01s`）。
+- **极简输入、单文件输出**：生成一份 `.ass` 字幕（白字黑边，时间戳向下截断至 `0.01s`，该策略面向 `libass` 以保证帧级对齐渲染，在其他字幕渲染器上可能出现意料之外的帧错位）。
 - **硬解优先**：macOS 原生 `AVFoundation`，配合 `libavcodec`（`VideoToolbox` / `D3D11VA` / `CUDA` / `QSV` / `VAAPI`）及多线程软解回退。
 - **双 OCR 后端**：Apple Silicon（`arm64`）默认使用 Apple Vision；Intel macOS、Windows 和 Linux 动态加载 ONNX Runtime + PP-OCRv6（`small` / `medium`）。
 - **帧级精准时间轴**：按句输出并与原视频帧严格对齐，时间戳精确到帧，后续几乎无需手动调轴。
