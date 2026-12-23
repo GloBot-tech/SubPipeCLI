@@ -45,13 +45,44 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Install dependencies via vcpkg
+      - name: Prepare vcpkg binary cache
+        id: vcpkg-meta
         run: |
-          vcpkg install --triplet x64-windows opencv4[core,jpeg,png] ffmpeg curl nlohmann-json
+          $cacheDir = Join-Path $env:RUNNER_TEMP "vcpkg-bin-cache"
+          New-Item -ItemType Directory -Force -Path $cacheDir | Out-Null
+          $tripletDir = Join-Path $env:RUNNER_TEMP "vcpkg-triplets"
+          New-Item -ItemType Directory -Force -Path $tripletDir | Out-Null
+          Copy-Item "$env:VCPKG_INSTALLATION_ROOT\triplets\x64-windows.cmake" "$tripletDir\x64-windows-release.cmake"
+          Add-Content -Path "$tripletDir\x64-windows-release.cmake" -Value "`nset(VCPKG_BUILD_TYPE release)"
+          if (Test-Path "$env:VCPKG_INSTALLATION_ROOT\.git") {
+            $vcpkgRev = git -C $env:VCPKG_INSTALLATION_ROOT rev-parse --short HEAD
+          } else {
+            $vcpkgRev = (Get-FileHash "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" -Algorithm SHA256).Hash.Substring(0, 12)
+          }
+          "cache_dir=$cacheDir" >> $env:GITHUB_OUTPUT
+          "triplet_dir=$tripletDir" >> $env:GITHUB_OUTPUT
+          "vcpkg_rev=$vcpkgRev" >> $env:GITHUB_OUTPUT
+      - name: Cache vcpkg binary archives
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.vcpkg-meta.outputs.cache_dir }}
+          key: vcpkg-win-x64-rel-${{ steps.vcpkg-meta.outputs.vcpkg_rev }}-opencv4-ffmpeg-curl-json
+          restore-keys: |
+            vcpkg-win-x64-rel-${{ steps.vcpkg-meta.outputs.vcpkg_rev }}-
+            vcpkg-win-x64-rel-
+      - name: Install dependencies via vcpkg
+        env:
+          VCPKG_BINARY_SOURCES: "clear;files,${{ steps.vcpkg-meta.outputs.cache_dir }},readwrite"
+        run: |
+          vcpkg install --triplet x64-windows-release `
+            --overlay-triplets="${{ steps.vcpkg-meta.outputs.triplet_dir }}" `
+            opencv4[core,jpeg,png] ffmpeg curl nlohmann-json
       - name: Configure & Build
         run: |
           cmake -B build -DCMAKE_BUILD_TYPE=Release `
-            -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
+            -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" `
+            -DVCPKG_TARGET_TRIPLET=x64-windows-release `
+            -DVCPKG_OVERLAY_TRIPLETS="${{ steps.vcpkg-meta.outputs.triplet_dir }}"
           cmake --build build --config Release --parallel
       - name: Smoke Test
         run: |
