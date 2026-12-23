@@ -80,6 +80,11 @@ Files (`det.onnx`, `rec.onnx`, `ppocrv6_dict.txt`, and `libonnxruntime.dylib` / 
 2. `${XDG_DATA_HOME:-~/.local/share}/subpipecli/ocr` (POSIX)
 3. `%LOCALAPPDATA%\SubPipeCLI\ocr` (Windows)
 
+> **ONNX Runtime Selection (GPU-First Recommended)**: `setup-ocr` automatically downloads model weights and extracts `ppocrv6_dict.txt` from `inference.yml`'s `character_dict`. When installing the ONNX Runtime shared library, **always prefer a GPU-accelerated build whenever a supported GPU is present—do not default to a CPU-only build**:
+> - **Windows**: Prefer **DirectML** (`Microsoft.ML.OnnxRuntime.DirectML`, works on NVIDIA / AMD / Intel GPUs with no CUDA setup) or **CUDA** (NVIDIA GPUs with CUDA/cuDNN installed); fall back to CPU-only only when no GPU is available.
+> - **Linux**: Prefer **CUDA** (`onnxruntime-linux-x64-gpu`) on NVIDIA GPUs with CUDA; fall back to CPU-only only when no GPU is available.
+> - **macOS**: Apple Silicon (`arm64`) uses native Apple Vision by default (no PP-OCRv6 or ONNX Runtime needed); if explicitly running `--ocr ppocr` or on Intel Mac, prefer a **CoreML**-enabled ONNX Runtime build.
+
 ## Multimodal Proofreading
 
 Configure API access via a `.env` file (see [`.env.example`](.env.example)) and pass `--llm-env <path>`:

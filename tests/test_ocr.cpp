@@ -2,6 +2,7 @@
 #include "ocr/ocr_engine.hpp"
 #include "ocr/ocr_lang.hpp"
 #include "ocr/ppocr_loader.hpp"
+#include "ocr/setup_ocr.hpp"
 
 #undef NDEBUG
 #include <cassert>
@@ -132,12 +133,60 @@ static void test_vision_backend_macos() {
 #endif
 }
 
+static void test_extract_character_dict_from_yaml() {
+    // PyYAML same-indent sequence style (as emitted by PaddleX inference.yml)
+    const std::string yaml_same_indent =
+        "Global:\n"
+        "  model_name: PP-OCRv6_small_rec\n"
+        "PostProcess:\n"
+        "  name: CTCLabelDecode\n"
+        "  character_dict:\n"
+        "  - ' '\n"
+        "  - ''''\n"
+        "  - ':'\n"
+        "  - '#'\n"
+        "  - \"\\\\\"\n"
+        "  - \"\\\"\"\n"
+        "  - \"\\u3042\"\n"
+        "  - 啊\n"
+        "  - A\n"
+        "  use_space_char: true\n";
+    std::vector<std::string> tokens;
+    assert(extract_character_dict_from_yaml(yaml_same_indent, tokens));
+    assert(tokens.size() == 9);
+    assert(tokens[0] == " ");
+    assert(tokens[1] == "'");
+    assert(tokens[2] == ":");
+    assert(tokens[3] == "#");
+    assert(tokens[4] == "\\");
+    assert(tokens[5] == "\"");
+    assert(tokens[6] == "\xE3\x81\x82");  // U+3042 'あ'
+    assert(tokens[7] == "啊");
+    assert(tokens[8] == "A");
+
+    // Deeper-indented YAML sequence style with CRLF line endings
+    const std::string yaml_indented =
+        "PostProcess:\r\n"
+        "  character_dict:\r\n"
+        "    - '0'\r\n"
+        "    - '1'\r\n"
+        "OtherKey: value\r\n";
+    assert(extract_character_dict_from_yaml(yaml_indented, tokens));
+    assert(tokens.size() == 2 && tokens[0] == "0" && tokens[1] == "1");
+
+    // Missing character_dict returns false
+    assert(!extract_character_dict_from_yaml("PostProcess:\n  name: CTCLabelDecode\n", tokens));
+    assert(tokens.empty());
+    std::cout << "[PASS] extract_character_dict_from_yaml\n";
+}
+
 int main() {
     test_width_bucketing();
     test_ctc_decode_with_char_boxes();
     test_dbnet_postprocess();
     test_language_parsing_and_alignment();
     test_vision_backend_macos();
+    test_extract_character_dict_from_yaml();
     std::cout << "All OCR tests passed.\n";
     return 0;
 }
