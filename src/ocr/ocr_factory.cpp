@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 #include "ocr/ocr_engine.hpp"
 #include "ocr/ocr_lang.hpp"
 #include "ocr/ppocr_loader.hpp"

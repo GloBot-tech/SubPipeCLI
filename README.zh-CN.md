@@ -2,7 +2,7 @@
 
 # SubPipeCLI
 
-跨平台（Windows / Linux / macOS）视频硬字幕提取命令行工具，输出帧级对齐的字幕时间轴与文本。基于 GNU GPLv3 开源。
+跨平台（Windows / Linux / macOS）视频硬字幕提取命令行工具，输出帧级对齐的字幕时间轴与文本。基于 GNU AGPLv3 开源。
 
 ## 特性
 
@@ -118,4 +118,4 @@ make
 
 ## 许可证
 
-[GNU General Public License v3.0](LICENSE)
+[GNU Affero General Public License v3.0](LICENSE)
