@@ -115,8 +115,16 @@ else()
     target_compile_options(subpipecli_lib PRIVATE -Wall -Wextra -Wpedantic -O2)
 endif()
 
-add_executable(subpipecli src/main.cpp)
+set(CLI_SOURCES src/main.cpp)
+if(MSVC)
+    list(APPEND CLI_SOURCES src/subpipecli.manifest)
+endif()
+
+add_executable(subpipecli ${CLI_SOURCES})
 target_link_libraries(subpipecli PRIVATE subpipecli_lib)
+if(WIN32)
+    target_link_libraries(subpipecli PRIVATE shell32)
+endif()
 
 include(CTest)
 if(BUILD_TESTING AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_core.cpp")

@@ -107,7 +107,7 @@ void write_ass_file(
     bool keep_empty_placeholders
 ) {
     const std::string content = build_ass_document(cues, video_width, video_height, keep_empty_placeholders);
-    std::ofstream out(output_path, std::ios::binary | std::ios::trunc);
+    std::ofstream out(path_from_utf8(output_path), std::ios::binary | std::ios::trunc);
     if (!out) {
         throw std::runtime_error("Cannot open output ASS file for writing: " + output_path);
     }

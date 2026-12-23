@@ -258,7 +258,7 @@ int run_setup_ocr(const SetupOcrOptions& opts) {
         return 2;
     }
 
-    const fs::path target_dir = opts.out_dir.empty() ? fs::path(resolve_default_ocr_dir()) : fs::path(opts.out_dir);
+    const fs::path target_dir = path_from_utf8(opts.out_dir.empty() ? resolve_default_ocr_dir() : opts.out_dir);
     std::error_code ec;
     fs::create_directories(target_dir, ec);
     if (ec) {

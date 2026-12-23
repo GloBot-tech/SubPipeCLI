@@ -183,12 +183,31 @@ static void test_ass_writer_truncation() {
     std::cout << "[PASS] ass_writer_truncation\n";
 }
 
+static void test_utf8_unicode_paths() {
+    namespace fs = std::filesystem;
+    const std::string fname = "subpipecli_test_\xE6\x97\xA5\xE6\x9C\xAC\xE8\xAA\x9E\xE3\x80\x9C\xE2\x99\xA1.ass";  // 日本語〜♡
+    const fs::path target = fs::temp_directory_path() / path_from_utf8(fname);
+    const std::string target_utf8 = path_to_utf8(target);
+    assert(path_to_utf8(path_from_utf8(target_utf8)) == target_utf8);
+
+    std::vector<SubtitleCue> cues = {
+        {1, 0.50, 1.50, 1.0, "\xE6\xAD\x8C\xE3\x80\x9C\xE2\x99\xA1", 0.99f, false, {}}
+    };
+    write_ass_file(target_utf8, cues, 1920, 1080, true);
+    assert(fs::exists(target));
+    assert(fs::file_size(target) > 0);
+    std::error_code ec;
+    fs::remove(target, ec);
+    std::cout << "[PASS] utf8_unicode_paths\n";
+}
+
 int main() {
     test_roi_deriver();
     test_edge_compensation();
     test_nv12_and_yuv420p_equivalence();
     test_strip_segmenter_and_tracking();
     test_ass_writer_truncation();
+    test_utf8_unicode_paths();
     std::cout << "All core tests passed.\n";
     return 0;
 }

@@ -563,7 +563,7 @@ std::unique_ptr<OcrEngine> create_ppocr_engine(
     const std::string& ocr_dir,
     ComputeDevice device
 ) {
-    return std::make_unique<PpocrOrtEngine>(fs::path(ocr_dir), device);
+    return std::make_unique<PpocrOrtEngine>(path_from_utf8(ocr_dir), device);
 }
 
 }  // namespace spc

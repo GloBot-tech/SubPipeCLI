@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "proofread/env_loader.hpp"
+#include "core/types.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -44,7 +45,7 @@ int parse_pos_int(const std::string& raw, const std::string& key, int lo, int hi
 }  // namespace
 
 LlmConfig load_llm_env(const std::string& env_path) {
-    std::ifstream in(env_path);
+    std::ifstream in(path_from_utf8(env_path));
     if (!in) {
         throw std::runtime_error("Cannot open .env file: " + env_path +
                                  " (copy .env.example to create your configuration file)");

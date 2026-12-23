@@ -22,9 +22,42 @@
 #include <string>
 #include <vector>
 
+#if defined(_WIN32)
+#include <windows.h>
+#include <shellapi.h>
+#endif
+
 namespace fs = std::filesystem;
 
 namespace {
+
+#if defined(_WIN32)
+std::vector<std::string> get_utf8_args(int argc, char** argv) {
+    int wargc = 0;
+    LPWSTR* wargv = CommandLineToArgvW(GetCommandLineW(), &wargc);
+    if (!wargv || wargc <= 0) {
+        return std::vector<std::string>(argv, argv + argc);
+    }
+    std::vector<std::string> args;
+    args.reserve(static_cast<size_t>(wargc));
+    for (int i = 0; i < wargc; ++i) {
+        const int len = WideCharToMultiByte(CP_UTF8, 0, wargv[i], -1, nullptr, 0, nullptr, nullptr);
+        if (len > 1) {
+            std::string utf8(static_cast<size_t>(len - 1), '\0');
+            WideCharToMultiByte(CP_UTF8, 0, wargv[i], -1, utf8.data(), len, nullptr, nullptr);
+            args.push_back(std::move(utf8));
+        } else {
+            args.emplace_back();
+        }
+    }
+    LocalFree(wargv);
+    return args;
+}
+#else
+std::vector<std::string> get_utf8_args(int argc, char** argv) {
+    return std::vector<std::string>(argv, argv + argc);
+}
+#endif
 
 void print_usage() {
     std::cout
@@ -74,13 +107,13 @@ void print_usage() {
         << spc::format_supported_languages_help();
 }
 
-int handle_setup_ocr(int argc, char** argv) {
+int handle_setup_ocr(const std::vector<std::string>& args) {
     spc::SetupOcrOptions opts;
-    for (int i = 2; i < argc; ++i) {
-        std::string arg = argv[i];
-        if (arg == "--tier" && i + 1 < argc) opts.tier = argv[++i];
-        else if (arg == "--mirror" && i + 1 < argc) opts.mirror = argv[++i];
-        else if (arg == "--out-dir" && i + 1 < argc) opts.out_dir = argv[++i];
+    for (size_t i = 2; i < args.size(); ++i) {
+        const std::string& arg = args[i];
+        if (arg == "--tier" && i + 1 < args.size()) opts.tier = args[++i];
+        else if (arg == "--mirror" && i + 1 < args.size()) opts.mirror = args[++i];
+        else if (arg == "--out-dir" && i + 1 < args.size()) opts.out_dir = args[++i];
         else if (arg == "--yes" || arg == "-y") opts.assume_yes = true;
         else if (arg == "-h" || arg == "--help") {
             std::cout << "Usage: subpipecli setup-ocr [--tier small|medium] [--mirror hf|modelscope] [--out-dir <dir>] [--yes]\n";
@@ -94,19 +127,25 @@ int handle_setup_ocr(int argc, char** argv) {
 }
 
 std::string default_output_path(const std::string& video_path) {
-    fs::path p(video_path);
-    return (p.parent_path() / (p.stem().string() + ".ass")).string();
+    const fs::path p = spc::path_from_utf8(video_path);
+    std::u8string stem = p.stem().u8string();
+    stem += u8".ass";
+    return spc::path_to_utf8(p.parent_path() / fs::path(stem));
 }
 
 }  // namespace
 
 int main(int argc, char** argv) {
+#if defined(_WIN32)
+    SetConsoleOutputCP(CP_UTF8);
+#endif
     try {
-        if (argc < 2) {
+        const std::vector<std::string> args = get_utf8_args(argc, argv);
+        if (args.size() < 2) {
             print_usage();
             return 2;
         }
-        std::string first = argv[1];
+        const std::string& first = args[1];
         if (first == "-h" || first == "--help") {
             print_usage();
             return 0;
@@ -116,7 +155,7 @@ int main(int argc, char** argv) {
             return 0;
         }
         if (first == "setup-ocr") {
-            return handle_setup_ocr(argc, argv);
+            return handle_setup_ocr(args);
         }
 
         std::string video_path;
@@ -130,11 +169,11 @@ int main(int argc, char** argv) {
         std::string hw_str = "auto";
         std::string dev_str = "auto";
 
-        for (int i = 1; i < argc; ++i) {
-            std::string arg = argv[i];
+        for (size_t i = 1; i < args.size(); ++i) {
+            const std::string& arg = args[i];
             auto need_val = [&](const char* flag) -> std::string {
-                if (i + 1 >= argc) throw std::invalid_argument(std::string("Missing value for ") + flag);
-                return argv[++i];
+                if (i + 1 >= args.size()) throw std::invalid_argument(std::string("Missing value for ") + flag);
+                return args[++i];
             };
             if (arg == "-i" || arg == "--video") video_path = need_val("-i/--video");
             else if (arg == "--roi") roi_str = need_val("--roi");
